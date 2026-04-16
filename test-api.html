@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API测试 - Food Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #FF6B6B;
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        button {
+            background: #4ECDC4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #45b7aa;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .success {
+            border-left: 4px solid #4CAF50;
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .error {
+            border-left: 4px solid #F44336;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        input[type="file"] {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Food Tracker API 测试</h1>
+        
+        <div class="test-section">
+            <h2>1. 健康检查</h2>
+            <p>测试后端API是否正常运行</p>
+            <button onclick="testHealth()">测试健康检查</button>
+            <div id="health-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. 食物查询</h2>
+            <p>根据名称查询食物营养信息</p>
+            <button onclick="testFood('apple')">苹果</button>
+            <button onclick="testFood('banana')">香蕉</button>
+            <button onclick="testFood('chicken')">鸡肉</button>
+            <div id="food-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. 图像识别</h2>
+            <p>上传食物图片进行识别（演示模式随机返回）</p>
+            <input type="file" id="imageInput" accept="image/*">
+            <button onclick="analyzeImage()">分析图片</button>
+            <div id="analyze-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>服务器状态</h2>
+            <button onclick="checkServer()">检查服务器</button>
+            <div id="server-status"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api';
+        
+        async function testHealth() {
+            const resultDiv = document.getElementById('health-result');
+            resultDiv.innerHTML = '<p>正在测试...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ 健康检查通过</strong><br>
+                        状态: ${data.status}<br>
+                        消息: ${data.message}<br>
+                        模式: ${data.mode}
+                    </div>
+                    <div class="result">${JSON.stringify(data, null, 2)}</div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ 健康检查失败</strong><br>
+                        错误: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function testFood(name) {
+            const resultDiv = document.getElementById('food-result');
+            resultDiv.innerHTML = `<p>正在查询 ${name}...</p>`;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/food/${name}`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ 查询成功: ${data.name}</strong><br>
+                        份量: ${data.serving_size}<br>
+                        热量: ${data.nutrition.calories} kcal<br>
+                        蛋白质: ${data.nutrition.protein}g
+                    </div>
+                    <div class="result">${JSON.stringify(data, null, 2)}</div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ 查询失败</strong><br>
+                        错误: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function analyzeImage() {
+            const resultDiv = document.getElementById('analyze-result');
+            const fileInput = document.getElementById('imageInput');
+            
+            if (!fileInput.files[0]) {
+                resultDiv.innerHTML = '<div class="error">❌ 请先选择图片</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<p>正在分析图片（演示模式，随机返回结果）...</p>';
+            
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/analyze-food`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ 识别成功: ${data.name}</strong><br>
+                        置信度: ${(data.confidence * 100).toFixed(1)}%<br>
+                        份量: ${data.serving_size}
+                    </div>
+                    <div class="result">${JSON.stringify(data, null, 2)}</div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ 识别失败</strong><br>
+                        错误: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function checkServer() {
+            const resultDiv = document.getElementById('server-status');
+            resultDiv.innerHTML = '<p>正在检查...</p>';
+            
+            try {
+                const response = await fetch('http://localhost:3000/');
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ 服务器运行正常</strong>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ 服务器无法访问</strong><br>
+                        错误: ${error.message}<br><br>
+                        <strong>可能的原因:</strong><br>
+                        1. 后端服务器未启动<br>
+                        2. 端口3000被占用<br>
+                        3. 防火墙阻止连接
+                    </div>
+                `;
+            }
+        }
+        
+        // 自动测试健康检查
+        window.onload = function() {
+            testHealth();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Tracker App - 演示原型</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+            max-width: 414px;
+            margin: 0 auto;
+        }
+
+        .phone-container {
+            background: #fff;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            min-height: 800px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+            padding: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* Screen */
+        .screen {
+            padding: 20px;
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Today Section */
+        .today-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .nutrition-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #FF6B6B;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            font-size: 10px;
+            color: #666;
+        }
+
+        /* Buttons */
+        .primary-button {
+            background: #FF6B6B;
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            width: 100%;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .primary-button:hover {
+            transform: scale(1.02);
+        }
+
+        .secondary-button {
+            background: #4ECDC4;
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            width: 100%;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+
+        .tertiary-button {
+            background: #fff;
+            color: #333;
+            border: 2px solid #e0e0e0;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        /* Result Screen */
+        .food-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .food-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .confidence-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .timestamp {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        /* Nutrition Card */
+        .nutrition-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .serving-size {
+            text-align: center;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .nutrition-item {
+            display: flex;
+            align-items: center;
+            background: #f8f8f8;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .nutrition-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+
+        .nutrition-label {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .nutrition-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* History Screen */
+        .history-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+
+        .history-thumb {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .history-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: #F5F5F5;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 15px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 10px;
+            transition: background 0.2s;
+        }
+
+        .nav-item:hover {
+            background: #f0f0f0;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .nav-item.active .nav-label {
+            color: #FF6B6B;
+            font-weight: bold;
+        }
+
+        /* Demo note */
+        .demo-note {
+            background: #FFF3E0;
+            border-left: 4px solid #FF9800;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 8px;
+        }
+
+        .demo-note h3 {
+            color: #E65100;
+            margin-bottom: 10px;
+        }
+
+        .demo-note p {
+            color: #333;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .demo-note a {
+            color: #1976D2;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <!-- Home Screen -->
+        <div id="home-screen" class="screen active">
+            <div class="header">
+                <h1>🍎 Food Tracker</h1>
+                <p>拍照识别食物营养信息</p>
+            </div>
+
+            <div class="today-section">
+                <p class="section-title">今日摄入</p>
+                <div class="nutrition-summary">
+                    <div class="summary-item">
+                        <div class="summary-value">450</div>
+                        <div class="summary-label">卡路里</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value">25g</div>
+                        <div class="summary-label">蛋白质</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value">18g</div>
+                        <div class="summary-label">脂肪</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value">52g</div>
+                        <div class="summary-label">碳水</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding: 0 20px;">
+                <button class="primary-button" onclick="showScreen('result')">
+                    📷 拍照识别
+                </button>
+                <button class="secondary-button" onclick="showScreen('result')">
+                    🖼️ 从相册选择
+                </button>
+                <button class="tertiary-button" onclick="showScreen('history')">
+                    📋 查看历史记录
+                </button>
+            </div>
+
+            <div class="demo-note">
+                <h3>📌 这是一个演示原型</h3>
+                <p>
+                    这是Food Tracker App的UI演示版本。要运行完整的应用（包含AI识别功能），需要：
+                </p>
+                <p>1. 安装 Node.js (18+)</p>
+                <p>2. 配置 OpenAI API Key</p>
+                <p>3. 运行后端和前端服务</p>
+                <p style="margin-top: 10px;">
+                    详细步骤请查看 <a href="#" onclick="alert('请查看 QUICKSTART.md 文件')">QUICKSTART.md</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen">
+            <div class="food-image">🍎</div>
+
+            <div style="padding: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <p class="food-name">苹果</p>
+                    <span class="confidence-badge">高置信度</span>
+                </div>
+                <p class="timestamp">今天 15:30</p>
+
+                <div class="nutrition-card">
+                    <p class="serving-size">份量: 100g</p>
+                    <div class="nutrition-grid">
+                        <div class="nutrition-item">
+                            <div class="nutrition-dot" style="background: #FF6B6B;"></div>
+                            <span class="nutrition-label">热量</span>
+                            <span class="nutrition-value">52 kcal</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-dot" style="background: #4ECDC4;"></div>
+                            <span class="nutrition-label">蛋白质</span>
+                            <span class="nutrition-value">0.3 g</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-dot" style="background: #FFE66D;"></div>
+                            <span class="nutrition-label">脂肪</span>
+                            <span class="nutrition-value">0.2 g</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-dot" style="background: #95E1D3;"></div>
+                            <span class="nutrition-label">碳水</span>
+                            <span class="nutrition-value">14 g</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-dot" style="background: #DDA0DD;"></div>
+                            <span class="nutrition-label">纤维</span>
+                            <span class="nutrition-value">2.4 g</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-dot" style="background: #F7DC6F;"></div>
+                            <span class="nutrition-label">糖分</span>
+                            <span class="nutrition-value">10 g</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="primary-button" onclick="showScreen('home')">
+                    📷 继续拍照
+                </button>
+                <button class="secondary-button" onclick="showScreen('history')">
+                    📋 查看历史
+                </button>
+                <button class="tertiary-button" style="border-color: #F44336; color: #F44336;">
+                    🗑️ 删除记录
+                </button>
+            </div>
+        </div>
+
+        <!-- History Screen -->
+        <div id="history-screen" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 0;">
+                <p class="section-title">📋 历史记录</p>
+                <button style="background: #FFF3E0; border: none; padding: 8px 15px; border-radius: 8px; color: #FF9800; cursor: pointer;">
+                    清空全部
+                </button>
+            </div>
+
+            <div style="padding: 20px;" class="history-list">
+                <div class="history-item" onclick="showScreen('result')">
+                    <div class="history-thumb">🍎</div>
+                    <div class="history-info">
+                        <p class="history-name">苹果</p>
+                        <p class="history-date">今天 15:30</p>
+                        <div class="history-tags">
+                            <span class="tag">52 kcal</span>
+                            <span class="tag">蛋白质 0.3g</span>
+                            <span class="tag">脂肪 0.2g</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="history-item" onclick="alert('演示：查看详情')">
+                    <div class="history-thumb">🍌</div>
+                    <div class="history-info">
+                        <p class="history-name">香蕉</p>
+                        <p class="history-date">今天 12:15</p>
+                        <div class="history-tags">
+                            <span class="tag">89 kcal</span>
+                            <span class="tag">蛋白质 1.1g</span>
+                            <span class="tag">脂肪 0.3g</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="history-item" onclick="alert('演示：查看详情')">
+                    <div class="history-thumb">🍚</div>
+                    <div class="history-info">
+                        <p class="history-name">米饭</p>
+                        <p class="history-date">今天 08:00</p>
+                        <div class="history-tags">
+                            <span class="tag">130 kcal</span>
+                            <span class="tag">蛋白质 2.7g</span>
+                            <span class="tag">脂肪 0.3g</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding: 20px;">
+                <button class="primary-button" onclick="showScreen('home')">
+                    📷 去拍照
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Show selected screen
+            document.getElementById(screenId + '-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
